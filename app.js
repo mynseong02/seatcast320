@@ -97,7 +97,9 @@ function fr2(stopId, slot) {
   return { cell: h.fr2[`${stopId}|${slot}`], total: h.fr2[`${stopId}|전체`], nDays: h.n_days };
 }
 function fr3(steps, slotT, seats) {
-  if (!S.meta.show_steps.includes(steps)) return { hidden: true };
+  const ss = S.meta.show_steps;
+  if (steps > Math.max(...ss)) return { far: true, max: Math.max(...ss) };
+  if (!ss.includes(steps)) return { hidden: true };
   const h = S.history[historyKey()];
   let d = h.fine[`${steps}|${slotT}`], src = "시간대";
   if (!d) { d = h.coarse[String(steps)]; src = "거리"; }
@@ -227,7 +229,8 @@ async function renderStop(stopId) {
         if (b.seats === null) fr3Html = `<div class="card fr3"><span class="tag">도착 예상</span><div>좌석 정보가 없어 예상하지 않습니다.</div></div>`;
         else {
           const e = fr3(b.steps, slotOf(b.t), b.seats);
-          if (e.hidden) fr3Html = `<div class="card fr3"><span class="tag">도착 예상</span><div>곧 도착합니다. 현재 좌석을 보세요.</div></div>`;
+          if (e.far) fr3Html = `<div class="card fr3"><span class="tag">도착 예상</span><div>아직 ${b.steps}정거장 전이라 예상하지 않습니다.</div><p class="muted small">${e.max}정거장 이내로 오면 표시합니다. 지난 기록으로 정확도를 확인한 거리가 ${e.max}정거장 전까지입니다.</p></div>`;
+          else if (e.hidden) fr3Html = `<div class="card fr3"><span class="tag">도착 예상</span><div>곧 도착합니다. 현재 좌석을 보세요.</div></div>`;
           else if (e.none) fr3Html = `<div class="card fr3"><span class="tag">도착 예상</span><div class="mid">예상 불가</div><p class="muted small">이 거리의 지난 기록이 ${S.meta.rules.min_coarse}개 미만이라 숫자를 만들지 않습니다.</p></div>`;
           else {
             fr3Html = `<div class="card fr3"><span class="tag">도착 예상 · 지난 기록 기반</span>
