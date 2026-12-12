@@ -1,0 +1,15 @@
+{
+  "name": "320 좌석예보",
+  "short_name": "320 좌석예보",
+  "description": "영종 하늘도시 320번 송도 방향: 현재 좌석, 시간대별 만석 기록, 도착 때 예상 좌석",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#1f4f8a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

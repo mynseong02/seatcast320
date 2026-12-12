@@ -1,0 +1,59 @@
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --ink: #1d232b; --muted: #5d6673; --line: #d9dee5;
+  --green: #1f6f4a; --green-bg: #e7f3ec; --beige-bg: #f6efe2; --warn: #8a4b00; --warn-bg: #fff3e0;
+  --blue: #1f4f8a; --tint: #eef3fa;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  font-size: 16px; line-height: 1.45; }
+.top { background: var(--blue); color: #fff; padding: 12px 16px; }
+.brand { color: #fff; font-weight: 700; font-size: 19px; text-decoration: none; display: block; }
+.sub { font-size: 13px; opacity: .9; }
+main { max-width: 460px; margin: 0 auto; padding: 12px 16px 24px; }
+.foot { max-width: 460px; margin: 0 auto; padding: 0 16px 24px; font-size: 12px; color: var(--muted); }
+h1 { font-size: 21px; margin: 6px 0 2px; }
+h2 { font-size: 16px; margin: 18px 0 8px; }
+.muted { color: var(--muted); font-size: 14px; }
+.small { font-size: 13px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+.card .tag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--muted); border: 1px solid var(--line);
+  border-radius: 4px; padding: 0 5px; margin-bottom: 4px; }
+.big { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
+.mid { font-size: 19px; font-weight: 700; }
+.fr1 { border-left: 5px solid var(--blue); }
+.fr2 { border-left: 5px solid var(--green); background: var(--green-bg); }
+.fr3 { border: 2px dashed #7d8794; background: #fafafa; }
+.fr3 .big { color: #3b4350; }
+.status { border-radius: 8px; padding: 8px 10px; font-size: 14px; margin: 8px 0; background: var(--tint); }
+.status.replay { background: var(--beige-bg); border: 1px solid #e2d3b5; }
+.status.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #f0c98f; }
+.modes { display: flex; gap: 6px; margin: 8px 0; }
+.modes button { flex: 1; }
+button, .btn { font: inherit; font-size: 15px; padding: 10px 12px; min-height: 44px; border-radius: 8px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; }
+button[aria-pressed="true"] { background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 700; }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; }
+.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.row > * { flex: 1; }
+label { font-size: 14px; color: var(--muted); display: block; margin: 6px 0 2px; }
+select, input[type="time"] { font: inherit; font-size: 16px; padding: 8px; min-height: 44px; width: 100%;
+  border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.stops a { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #fff;
+  border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin: 8px 0; color: var(--ink);
+  text-decoration: none; min-height: 56px; }
+.stops a .nm { font-weight: 700; font-size: 17px; }
+.badge { font-size: 12px; border-radius: 4px; padding: 1px 6px; background: var(--tint); color: var(--blue); white-space: nowrap; }
+.step { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+.link { display: block; text-align: center; margin: 12px 0; padding: 12px; border-radius: 10px; background: #fff;
+  border: 1px solid var(--line); color: var(--blue); font-weight: 700; text-decoration: none; }
+.reveal { background: #fff; border: 1px solid #c7b48c; }
+.result { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #fff8ea; font-size: 15px; }
+table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 7px 4px; text-align: center; }
+td { white-space: nowrap; }
+th { background: var(--tint); font-weight: 700; }
+tr.now td { background: #fff3cf; font-weight: 700; }
+.rule { font-size: 13px; color: var(--muted); margin: 6px 0; }
+.back { font-size: 14px; color: var(--blue); text-decoration: none; display: inline-block; margin: 4px 0; min-height: 32px; }
