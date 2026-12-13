@@ -116,7 +116,7 @@ function lastCollectedDay() {
 }
 function liveState() {
   if (S.liveErr || !S.live) {
-    return { kind: "off", html: "실시간 정보는 수집 PC에서 앱 서버를 실행할 때만 볼 수 있습니다(이 주소는 저장한 기록만 제공합니다). 위에서 <b>기록 재생</b>을 고르면 실제 수집 기록으로 같은 화면을 확인할 수 있습니다." };
+    return { kind: "off", html: "실시간은 현재 수집 PC에서만 제공하며, 이 주소로의 확장을 준비하고 있습니다.<br>지금은 <b>기록 재생</b>을 이용해 주세요." };
   }
   const L = S.live, now = sec(L.now.slice(11)), [ws, we] = S.meta.window.map(sec);
   if (L.weekday >= 5) return { kind: "out", html: `수집 시간이 아님 · 주말에는 수집하지 않습니다 (마지막 수집 날짜 ${dayLabel(lastCollectedDay())})` };
@@ -169,18 +169,18 @@ function setTime(v, route) {
 /* ---------- 화면 1: 정류장 선택 ---------- */
 function renderHome() {
   const replayNote = S.mode === "replay"
-    ? `<p class="status replay">기록 재생 · <b>${dayLabel(S.day)} ${S.t}</b>의 실제 수집 기록으로 화면을 보여 줍니다.</p>`
+    ? `<p class="status replay">기록 재생 · <b>${dayLabel(S.day)} ${S.t}</b> 기준</p>`
     : `<p class="status ${liveState().kind === "on" ? "" : "warn"}">${liveState().html}</p>`;
   app.innerHTML = `
   <h1>내 정류장 고르기</h1>
-  <p class="muted">320번 송도 방향. 정류장을 고르면 다가오는 버스의 좌석, 이 시간대 만석 기록, 도착 때 예상 좌석을 한 화면에 보여 줍니다.</p>
+  <p class="muted">320번 송도 방향.<br>정류장을 고르면 다가오는 버스의 좌석, 만석 기록, 예상 좌석을 보여줍니다.</p>
   ${modeBox(true)}
   ${replayNote}
   <div class="stops">
     ${S.meta.stops.map((s) => `<a href="${href("stop/" + s.id)}"><span class="nm">${esc(s.name)}</span>
       <span class="badge">${s.fr3 ? "좌석 · 만석 기록 · 도착 예상" : "좌석 · 만석 기록"}</span></a>`).join("")}
   </div>
-  <p class="rule">도착 예상은 LH7단지에서만 제공합니다(설계서 범위). 그린나래지하차도는 조회 기준 정류장이라 만석 판정을 하지 않습니다.</p>`;
+  <p class="rule">도착 예상은 현재 LH7단지에서 제공합니다.<br>다른 정류장도 순차적으로 제공할 예정입니다.</p>`;
   bindMode("");
 }
 
@@ -224,7 +224,7 @@ async function renderStop(stopId) {
         <div class="muted small">방금 지남: ${esc(S.meta.names[b.latest] || "-")}</div>
         <div class="muted small">${hms(b.t)} 조회${age >= 120 ? ` · <b>${Math.floor(age / 60)}분 전 정보</b>` : age >= 30 ? ` · ${age}초 전` : ""}</div></div>`;
       const eta = T + b.steps * S.meta.min_per_stop * 60;
-      fr2Html = fr2Card(stopId, slotOf(eta), `이 버스가 도착할 시간대 (약 ${hm(eta)})`);
+      fr2Html = fr2Card(stopId, slotOf(eta), `버스 도착 예상시간 (약 ${hm(eta)})`);
       if (stop.fr3) {
         if (b.seats === null) fr3Html = `<div class="card fr3"><span class="tag">도착 예상</span><div>좌석 정보가 없어 예상하지 않습니다.</div></div>`;
         else {
@@ -233,10 +233,9 @@ async function renderStop(stopId) {
           else if (e.hidden) fr3Html = `<div class="card fr3"><span class="tag">도착 예상</span><div>곧 도착합니다. 현재 좌석을 보세요.</div></div>`;
           else if (e.none) fr3Html = `<div class="card fr3"><span class="tag">도착 예상</span><div class="mid">예상 불가</div><p class="muted small">이 거리의 지난 기록이 ${S.meta.rules.min_coarse}개 미만이라 숫자를 만들지 않습니다.</p></div>`;
           else {
-            fr3Html = `<div class="card fr3"><span class="tag">도착 예상 · 지난 기록 기반</span>
-              <div>예상 도착 때 <span class="big">약 ${r0(e.pred)}석</span></div>
-              ${e.band ? `<div>지난 기록 10번 중 8번은 <b>${r0(e.band[0])}~${r0(e.band[1])}석</b></div>` : `<div class="muted small">예상 범위를 만들 기록이 아직 부족합니다.</div>`}
-              <p class="muted small">근거: ${e.src === "시간대" ? `${slotOf(b.t)}대 ` : ""}${b.steps}정거장 전 버스는 LH7단지까지 평균 ${f1(e.mean)}석 줄었음 (기록 ${e.n}개). 현재 ${b.seats}석 − ${f1(e.mean)}석.</p></div>`;
+            fr3Html = `<div class="card fr3"><span class="tag">도착 예상</span>
+              <div><span class="big">약 ${r0(e.pred)}석</span></div>
+              <p class="muted small">근거: ${e.src === "시간대" ? "같은 시간대" : "같은 거리"} 평균 ${f1(e.mean)}석 감소 · 기록 ${e.n}개</p></div>`;
           }
         }
       }
@@ -270,8 +269,7 @@ function fr2Card(stopId, slot, why) {
   return `<div class="card fr2"><span class="tag">만석 기록</span>
     <div class="muted small">${esc(why)}</div>
     <div class="mid">${slotLabel(slot)} · ${cell.N}일 중 ${cell.M}일 만석 출발</div>
-    <div>(${cell.n}회 중 ${cell.m}회) · 3석 이하 도착 ${cell.arr_le3}회</div>
-    <p class="rule">만석 = 정류장을 떠날 때 0석 · 판정 불가 ${cell.undecided}회 제외 · 집계 ${nDays}일 중 이 시간대 기록이 있는 날 ${cell.N}일${nDays < 5 ? " · <b>참고용</b>" : ""}</p></div>`;
+    <p class="rule">만석 = 정류장을 떠날 때 0석${nDays < 5 ? " · <b>참고용</b>" : ""}</p></div>`;
 }
 
 async function revealCard(stopId, b, T, isFr3) {
@@ -317,8 +315,8 @@ async function renderSlots(stopId) {
   ${modeBox(false)}
   <table><thead><tr><th>시간대</th><th>만석 출발 날</th><th>만석 횟수</th><th>3석 이하 도착</th><th>판정 불가</th></tr></thead>
   <tbody>${rows.join("")}</tbody></table>
-  ${tot ? `<p class="small">전체: ${tot.N}일 중 ${tot.M}일 만석 출발 · ${tot.n}회 중 ${tot.m}회 · 판정 불가 ${tot.undecided}회</p>` : ""}
-  <p class="rule">만석 = 정류장을 떠날 때 0석(도착 0석이어도 내리는 사람이 있으면 자리가 생김). 같은 버스의 30초 기록을 이어 정류장 통과 전·후 좌석을 찾고, 둘 중 하나가 없으면 판정 불가로 두어 횟수에서 뺍니다. 호출이 계획(하루 ${S.meta.rules.planned_calls}건)의 90%에 못 미친 날은 통째로 뺍니다.</p>`;
+  ${tot ? `<p class="small"><b>${S.meta.window[0].slice(0, 2)}~${S.meta.window[1].slice(0, 2)}시 전체:</b> ${tot.N}일 중 ${tot.M}일 만석 버스 있었음</p>` : ""}
+  <p class="rule">만석 = 정류장을 떠날 때 0석. 기록이 빠진 버스는 판정 불가로 뺍니다.</p>`;
   bindMode("stop/" + stopId + "/slots");
   scheduleLive(() => renderSlots(stopId));
 }
