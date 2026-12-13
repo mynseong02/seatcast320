@@ -6,7 +6,7 @@
 
 const S = {
   meta: null, history: null, judged: null, dayRows: {},
-  mode: "replay", day: "2026-11-03", t: "07:17:30",
+  mode: "replay", day: "2026-11-03", t: "09:30:00",
   live: null, liveErr: false, liveTimer: null, reveal: false, route: ["home"], timeErr: "",
 };
 const app = document.getElementById("app");
@@ -119,7 +119,7 @@ function liveState() {
     return { kind: "off", html: "실시간은 현재 수집 PC에서만 제공하며, 이 주소로의 확장을 준비하고 있습니다.<br>지금은 <b>기록 재생</b>을 이용해 주세요." };
   }
   const L = S.live, now = sec(L.now.slice(11)), [ws, we] = S.meta.window.map(sec);
-  if (L.weekday >= 5) return { kind: "out", html: `수집 시간이 아님 · 주말에는 수집하지 않습니다 (마지막 수집 날짜 ${dayLabel(lastCollectedDay())})` };
+  if (L.weekday >= 5) return { kind: "out", html: "수집 시간이 아님 · 주말에는 수집하지 않습니다." };
   if (now < ws || now >= we) {
     const lc = L.last_call ? `마지막 조회 ${L.last_call.slice(0, 5)}` : `마지막 수집 날짜 ${dayLabel(lastCollectedDay())}`;
     return { kind: "out", html: `수집 시간이 아님 (평일 ${S.meta.window[0]}~${S.meta.window[1]}) · ${lc}` };
@@ -316,7 +316,7 @@ async function renderSlots(stopId) {
   <table><thead><tr><th>시간대</th><th>만석 출발 날</th><th>만석 횟수</th><th>3석 이하 도착</th><th>판정 불가</th></tr></thead>
   <tbody>${rows.join("")}</tbody></table>
   ${tot ? `<p class="small"><b>${S.meta.window[0].slice(0, 2)}~${S.meta.window[1].slice(0, 2)}시 전체:</b> ${tot.N}일 중 ${tot.M}일 만석 버스 있었음</p>` : ""}
-  <p class="rule">만석 = 정류장을 떠날 때 0석. 기록이 빠진 버스는 판정 불가로 뺍니다.</p>`;
+  <p class="rule">만석 = 정류장을 떠날 때 0석. 통과 기록이 없는 버스는 세지 않습니다.</p>`;
   bindMode("stop/" + stopId + "/slots");
   scheduleLive(() => renderSlots(stopId));
 }
